@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>HiloChat</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#1e1f22;color:#dbdee1;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+input,button{font:inherit;border:0;outline:0;color:inherit}
+button{cursor:pointer}
+.hide{display:none!important}
+#auth{flex:1;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,#5865f2,#128c7e)}
+.card{background:#313338;padding:28px;border-radius:14px;width:100%;max-width:360px}
+.card h1{text-align:center;margin-bottom:4px}
+.card p{text-align:center;color:#949ba4;margin-bottom:18px;font-size:14px}
+.card input{width:100%;background:#1e1f22;padding:13px;border-radius:8px;margin-bottom:12px}
+.btn{width:100%;padding:13px;border-radius:8px;background:#5865f2;color:#fff;font-weight:600}
+.btn:disabled{opacity:.5}
+.link{background:none;color:#00a884;width:100%;margin-top:14px}
+#err{color:#fa777c;font-size:14px;min-height:20px;margin-bottom:6px;text-align:center}
+#app{flex:1;min-height:0;display:flex}
+#rail{width:68px;background:#1e1f22;display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:12px}
+.ico{position:relative;width:46px;height:46px;border-radius:16px;background:#313338;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px}
+.ico.on{background:#5865f2}
+#rail small{display:none}
+.badge{position:absolute;top:0;right:4px;min-width:18px;border-radius:9px;background:#ed4245;color:#fff;font-size:12px;line-height:18px}
+.badge:empty{display:none}
+.view{flex:1;min-width:0;min-height:0;display:flex}
+.page{flex:1;overflow-y:auto;background:#2b2d31}
+.wrap{max-width:560px;margin:0 auto;padding:10px}
+#side{width:300px;background:#2b2d31;display:flex;flex-direction:column;min-width:0}
+.head{height:58px;padding:0 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #1e1f22;font-weight:600;flex-shrink:0}
+.name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon{background:none;font-size:22px;padding:4px}
+#search{width:100%;margin-bottom:10px;padding:10px 14px;border-radius:20px;background:#1e1f22}
+#list{flex:1;overflow-y:auto;padding:0 8px}
+.item{display:flex;gap:10px;align-items:center;padding:9px;border-radius:10px;cursor:pointer}
+.item:hover,.item.on{background:#404249}
+.av{width:42px;height:42px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.big{width:96px;height:96px;font-size:38px;margin:14px auto 8px}
+.txt{min-width:0;flex:1}
+.txt b{display:block}
+.txt small{display:block;color:#949ba4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{color:#949ba4;text-align:center;padding:30px 16px;font-size:14px}
+.muted{color:#949ba4;font-size:13px}
+#chat{flex:1;display:flex;flex-direction:column;background:#111b21;min-width:0}
+#msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:6px;background:radial-gradient(#1f2c33 1px,transparent 1px) 0 0/22px 22px}
+.msg{max-width:75%;padding:8px 11px;border-radius:10px;background:#202c33;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.mine{align-self:flex-end;background:#005c4b}
+.msg .who{display:block;font-size:12px;font-weight:600;color:#53bdeb}
+.msg time{font-size:10px;color:#ffffff90;margin-left:8px;float:right;margin-top:7px}
+#form{display:flex;gap:8px;padding:10px;background:#202c33}
+#text{flex:1;background:#2a3942;padding:12px 16px;border-radius:22px;min-width:0}
+#send{width:46px;height:46px;border-radius:50%;background:#00a884;color:#fff;flex-shrink:0}
+#welcome{flex:1;display:flex;align-items:center;justify-content:center;color:#8696a0;text-align:center;padding:20px}
+#panel{flex:1;display:flex;flex-direction:column;min-height:0}
+#back{display:none;background:none;font-size:22px}
+.post{background:#313338;border-radius:12px;margin-bottom:12px;overflow:hidden}
+.post>.small{display:block;width:calc(100% - 24px);margin:0 12px 12px;padding:28px}
+.post img,.post video{width:100%;max-height:70vh;object-fit:contain;background:#000;display:block}
+.post p{padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.center{text-align:center}
+.actions{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.small{padding:8px 16px;border-radius:8px;background:#5865f2;color:#fff;font-size:14px;font-weight:600;flex-shrink:0}
+.small.gray{background:#4e5058}
+.small.green{background:#00a884}
+.small.red{background:#ed4245}
+.small.wide{display:block;width:100%;margin-top:10px;padding:12px}
+#caption,.field{width:100%;background:#1e1f22;padding:11px;border-radius:8px;margin-bottom:8px}
+.invite{background:#313338;border-radius:10px;padding:12px;margin-top:8px}
+.invite .actions{justify-content:flex-start;margin:8px 0 0}
+.check{display:flex;gap:10px;align-items:center;padding:8px 0;cursor:pointer}
+.check input{width:20px;height:20px;flex-shrink:0}
+.check .txt small{white-space:normal}
+#callbar{display:flex;gap:10px;align-items:center;padding:8px 12px;background:#0b7a62;color:#fff;flex-shrink:0}
+#callbar small{color:#d6fff4}
+#mute{width:40px;height:40px;border-radius:50%;background:#ffffff30;font-size:18px;flex-shrink:0}
+#modal{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+#modalBox{width:100%;max-width:380px;max-height:85vh;overflow-y:auto;background:#313338;border-radius:14px;padding:16px}
+.modalHead{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+#ring{position:fixed;inset:0;z-index:30;background:#111b21f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:40;width:max-content;max-width:90%;background:#000e;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;text-align:center}
+@media(max-width:700px){
+  #app{flex-direction:column}
+  #rail{order:2;width:100%;flex-direction:row;justify-content:space-around;padding:6px}
+  #rail .ico{width:80px;height:50px;font-size:18px}
+  #rail small{display:block;font-size:11px}
+  #side{width:100%}
+  #chat{display:none}
+  #app.open #side,#app.open #rail{display:none}
+  #app.open #chat{display:flex}
+  #back{display:block}
+}
+</style>
+</head>
+<body>
+
+<div id="callbar" class="hide">
+  <div class="txt"><b class="name" id="callTitle"></b><small id="callStatus"></small></div>
+  <button id="mute" title="Bisukan mikrofon">🎤</button>
+  <button class="small red" id="hangup">Keluar</button>
+</div>
+
+<div id="auth">
+  <form class="card" id="authForm">
+    <h1>💬 HiloChat</h1>
+    <p id="subtitle">Buat akun baru</p>
+    <input id="name" placeholder="Nama (huruf, angka, _)" autocomplete="username" maxlength="20" required>
+    <input id="pass" type="password" placeholder="Password (min. 6 karakter)" autocomplete="current-password" required>
+    <div id="err"></div>
+    <button class="btn" id="submit" disabled>Daftar</button>
+    <button type="button" class="link" id="switch">Sudah punya akun? Masuk</button>
+  </form>
+</div>
+
+<div id="app" class="hide">
+  <nav id="rail">
+    <button class="ico" data-tab="home">🏠<small>Beranda</small></button>
+    <button class="ico" data-tab="chats">💬<small>Chat</small><span class="badge" id="badge"></span></button>
+    <button class="ico" data-tab="account">👤<small>Akun</small></button>
+  </nav>
+
+  <section class="view" id="v-home">
+    <div class="page"><div class="wrap">
+      <input id="search" placeholder="🔍 Cari nama orang...">
+      <div id="results"></div>
+      <div id="feed"></div>
+    </div></div>
+  </section>
+
+  <section class="view hide" id="v-chats">
+    <aside id="side">
+      <div class="head"><span class="name">Chat</span><button class="small" id="newGroup">+ Grup</button></div>
+      <div id="list"></div>
+    </aside>
+    <main id="chat">
+      <div id="welcome">Pilih chat, atau cari orang di Beranda</div>
+      <div id="panel" class="hide">
+        <div class="head">
+          <button id="back">←</button><div class="av" id="peerAv"></div><span class="name" id="peerName"></span>
+          <button class="icon" id="callBtn" title="Telepon">📞</button>
+          <button class="icon" id="info" title="Anggota grup">👥</button>
+        </div>
+        <div id="msgs"></div>
+        <form id="form">
+          <input id="text" placeholder="Ketik pesan" autocomplete="off" maxlength="2000">
+          <button id="send">➤</button>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <section class="view hide" id="v-account">
+    <div class="page"><div class="wrap" id="profile"></div></div>
+  </section>
+  <input type="file" id="ppFile" accept="image/*" class="hide">
+  <input type="file" id="postFile" accept="image/*,video/*" class="hide">
+</div>
+
+<div id="modal" class="hide"><div id="modalBox"></div></div>
+<div id="ring" class="hide">
+  <div class="av big" id="ringAv"></div>
+  <h2 id="ringName"></h2>
+  <p id="ringText"></p>
+  <div class="actions"><button class="small green" id="accept">📞 Terima</button><button class="small red" id="reject">Tolak</button></div>
+</div>
+<div id="toast" class="hide"></div>
+<div id="audios"></div>
+
+<script type="module">
+// ====== Config Firebase project hilochat ======
+const firebaseConfig = {
+  apiKey: "AIzaSyBiPh6WSq0wWfvGJDSSuE88Ro91To4Ac6k",
+  authDomain: "hilochat-3cc3a.firebaseapp.com",
+  projectId: "hilochat-3cc3a",
+  storageBucket: "hilochat-3cc3a.firebasestorage.app",
+  messagingSenderId: "162408626785",
+  appId: "1:162408626785:web:9b5d6394426ada46290820",
+  measurementId: "G-E7HFETQKCM"
+};
+// ====== Server bantu telepon ======
+// Kalau telepon antar jaringan gagal tersambung, isi server TURN di baris bawah.
+const ICE = [
+  { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
+  // { urls: 'turn:ALAMAT:443', username: 'USERNAME', credential: 'PASSWORD' },
+];
+// ==============================================
+
+const $ = id => document.getElementById(id);
+const chatId = (a, b) => [a, b].sort().join('_');
+const MAX_MB = 50;
+const FRESH = 90000;  // peserta telepon dianggap hilang kalau tidak ada kabar selama ini
+const RING = 60000;   // lama panggilan masuk masih dianggap berlaku
+const PESAN = {
+  'auth/email-already-in-use': 'Nama sudah dipakai',
+  'auth/invalid-credential': 'Nama atau password salah',
+  'auth/wrong-password': 'Nama atau password salah',
+  'auth/user-not-found': 'Nama atau password salah',
+  'auth/network-request-failed': 'Tidak ada koneksi internet',
+  'auth/operation-not-allowed': 'Email/password belum diaktifkan di Firebase Authentication',
+  'auth/configuration-not-found': 'Email/password belum diaktifkan di Firebase Authentication',
+  'permission-denied': 'Ditolak Firebase. Ganti Rules Firestore dengan yang terbaru lalu Publish',
+  'unavailable': 'Firestore tidak bisa dihubungi. Cek internet dan pastikan database sudah dibuat',
+  NotAllowedError: 'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan browser',
+  NotFoundError: 'Mikrofon tidak ditemukan'
+};
+const explain = e => PESAN[e.code] || PESAN[e.name] || e.message;
+
+/* ---------- Firebase ---------- */
+async function firebaseStore() {
+  const base = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+  const [A, Au, F] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(base + m + '.js')));
+  const app = A.initializeApp(firebaseConfig);
+  const auth = Au.initializeAuth(app, { persistence: [Au.indexedDBLocalPersistence, Au.browserLocalPersistence] });
+  const db = F.getFirestore(app);
+  const email = n => n.toLowerCase() + '@obrolanku.example.com';
+  const q = (col, f) => F.query(F.collection(db, col), ...f.map(x => F.where(...x)));
+  const rows = s => s.docs.map(d => ({ ...d.data(), id: d.id }));
+  let newName;
+  const fresh = async () => { if (auth.currentUser) await Au.signOut(auth); };
+
+  // Cloud Storage butuh paket berbayar, jadi foto/video dipotong-potong dan disimpan di Firestore
+  // (1 dokumen maks. 1 MB). Alamatnya: fs:id:jumlahPotongan:tipe
+  const CHUNK = 900 * 1024, urls = new Map();
+  const safeType = t => /^(image\/(jpeg|png|gif|webp)|video\/[\w.+-]+)$/.test(t);
+  const chunks = ref => {
+    const [, id, n] = ref.split(':');
+    return Array.from({ length: Math.min(+n || 0, 12) }, (_, i) => F.doc(db, 'media', id + '_' + i));
+  };
+
+  return {
+    union: F.arrayUnion,
+    drop: F.arrayRemove,
+    onAuth(cb) {
+      Au.onAuthStateChanged(auth, async u => {
+        try {
+          if (!u) return cb(null);
+          const ref = F.doc(db, 'users', u.uid);
+          let snap = await F.getDoc(ref);
+          if (!snap.exists()) {
+            const name = newName || u.email.split('@')[0];
+            await F.setDoc(ref, { name, nameLower: name.toLowerCase() });
+            snap = await F.getDoc(ref);
+          }
+          cb({ ...snap.data(), id: u.uid });
+        } catch (e) { alert('Gagal memuat data: ' + explain(e)); cb(null); }
+      });
+    },
+    async register(name, pass) {
+      await fresh(); newName = name;  // profil dibuat di onAuth
+      await Au.createUserWithEmailAndPassword(auth, email(name), pass);
+    },
+    async login(name, pass) {
+      await fresh(); newName = name;
+      await Au.signInWithEmailAndPassword(auth, email(name), pass);
+    },
+    logout: () => Au.signOut(auth),
+    list: async (col, f = []) => rows(await F.getDocs(q(col, f))),
+    async get(col, id) {
+      const s = await F.getDoc(F.doc(db, col, id));
+      return s.exists() ? { ...s.data(), id } : null;
+    },
+    set: (col, id, data) => F.setDoc(F.doc(db, col, id), data, { merge: true }),
+    del: (col, id) => F.deleteDoc(F.doc(db, col, id)),
+    watch: (col, f, cb) => F.onSnapshot(q(col, f), s => cb(rows(s)), e => toast('Gagal memuat data: ' + explain(e))),
+    async upload(file) {
+      if (!safeType(file.type)) throw new Error('Format file tidak didukung');
+      if (file.size > 10 * 1024 * 1024) throw new Error('Maksimal 10 MB. Potong atau kompres videonya dulu');
+      const data = new Uint8Array(await file.arrayBuffer());
+      const ref = `fs:${auth.currentUser.uid}_${Date.now()}:${Math.ceil(data.length / CHUNK)}:${file.type}`;
+      await Promise.all(chunks(ref).map((d, i) =>
+        F.setDoc(d, { data: F.Bytes.fromUint8Array(data.subarray(i * CHUNK, (i + 1) * CHUNK)) })));
+      return ref;
+    },
+    async mediaUrl(ref) {
+      if (!ref.startsWith('fs:')) return '';
+      if (!urls.has(ref)) {
+        const type = ref.split(':')[3];
+        urls.set(ref, Promise.all(chunks(ref).map(d => F.getDoc(d)))
+          .then(s => URL.createObjectURL(new Blob(s.map(x => x.data().data.toUint8Array()),
+            { type: safeType(type) ? type : 'application/octet-stream' })))
+          .catch(() => { urls.delete(ref); return ''; }));
+      }
+      return urls.get(ref);
+    },
+    async removeMedia(ref) {
+      if (ref.startsWith('fs:')) await Promise.all(chunks(ref).map(d => F.deleteDoc(d))).catch(() => {});
+    }
+  };
+}
+
+/* ---------- Dasar tampilan ---------- */
+let store, me, peer, registering = true;
+let chats = [], groups = [], invites = [], stops = [], stopMsgs;
+let tab = 'home', viewing = null, drawNo = 0, searchNo = 0, listNo = 0, msgNo = 0;
+
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const button = (text, cls, fn) => {
+  const b = el('button', 'small ' + cls, text);
+  b.type = 'button';
+  b.onclick = async ev => {
+    ev.stopPropagation(); b.disabled = true;
+    try { await fn(); } catch (x) { alert('Gagal: ' + explain(x)); }
+    b.disabled = false;
+  };
+  return b;
+};
+let toastTimer;
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.remove('hide');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.add('hide'), 4000);
+}
+function openModal(title, nodes) {
+  const head = el('div', 'modalHead');
+  head.append(el('b', 'name', title), button('✕', 'gray', async () => closeModal()));
+  $('modalBox').replaceChildren(head, ...nodes);
+  $('modal').classList.remove('hide');
+}
+const closeModal = () => $('modal').classList.add('hide');
+
+function paintAvatar(e, user) {
+  const name = user.name;
+  e.replaceChildren([...name][0].toUpperCase());
+  e.style.background = `hsl(${[...name].reduce((s, c) => s + c.charCodeAt(0) * 37, 0) % 360} 55% 45%)`;
+  if (user.pp) store.mediaUrl(user.pp).then(url => {
+    if (!url) return;
+    const img = el('img'); img.src = url; img.alt = ''; e.replaceChildren(img);
+  });
+}
+const getUser = async id => (await store.get('users', id)) || { id, name: '?' };
+const nameCache = new Map();
+const nameOf = id => {
+  if (!nameCache.has(id)) nameCache.set(id, getUser(id).then(u => u.name));
+  return nameCache.get(id);
+};
+const asPeer = g => ({ id: g.id, name: g.name, group: true });
+
+function row(user, sub, onclick, extra) {
+  const r = el('div', 'item' + (tab === 'chats' && peer?.id === user.id ? ' on' : ''));
+  const av = el('div', 'av'); paintAvatar(av, user);
+  const t = el('div', 'txt'); t.append(el('b', '', user.name), el('small', '', sub));
+  r.append(av, t);
+  if (extra) r.append(...extra);
+  r.onclick = onclick;
+  return r;
+}
+
+async function relations() {
+  const [out, inn] = await Promise.all([
+    store.list('follows', [['from', '==', me.id]]), store.list('follows', [['to', '==', me.id]])]);
+  return { following: new Set(out.map(f => f.to)), followers: new Set(inn.map(f => f.from)) };
+}
+const myFollows = async () => (await relations()).following;
+
+function followButton(user, following) {
+  return button(following ? 'Mengikuti' : 'Follow', following ? 'gray' : '', async () => {
+    const id = me.id + '_' + user.id;
+    if (following) await store.del('follows', id);
+    else await store.set('follows', id, { from: me.id, to: user.id });
+    await refresh();
+  });
+}
+
+/* ---------- Beranda dan Akun ---------- */
+async function postCard(post, author) {
+  const card = el('div', 'post');
+  const del = post.uid === me.id ? [button('Hapus', 'gray', async () => {
+    if (!confirm('Hapus postingan ini?')) return;
+    await store.del('posts', post.id); await store.removeMedia(post.url); await refresh();
+  })] : null;
+  card.append(row(author, new Date(post.at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
+    () => showProfile(author.id), del));
+  const media = el(post.type === 'video' ? 'video' : 'img');
+  if (post.type === 'video') { media.controls = true; media.playsInline = true; media.preload = 'metadata'; }
+  const load = async () => { media.src = await store.mediaUrl(post.url); };
+  if (post.type === 'video') {
+    const play = button('▶ Putar video', 'gray', async () => { media.autoplay = true; await load(); play.replaceWith(media); });
+    card.append(play);
+  } else {
+    load();
+    card.append(media);
+  }
+  if (post.caption) card.append(el('p', '', post.caption));
+  return card;
+}
+
+async function renderHome() {
+  const no = ++drawNo;
+  const follows = await myFollows();
+  const posts = (await store.list('posts')).filter(p => p.uid === me.id || follows.has(p.uid)).sort((a, b) => b.at - a.at).slice(0, 30);
+  const cards = await Promise.all(posts.map(async p => postCard(p, await getUser(p.uid))));
+  if (no !== drawNo || !me) return;
+  $('feed').replaceChildren(...(cards.length ? cards :
+    [el('div', 'empty', 'Belum ada postingan. Cari teman lalu follow, atau upload di menu Akun.')]));
+}
+
+async function renderSearch() {
+  const q = $('search').value.trim().toLowerCase(), no = ++searchNo;
+  $('feed').classList.toggle('hide', !!q);
+  if (!q) return $('results').replaceChildren();
+  const [found, follows] = await Promise.all([
+    store.list('users', [['nameLower', '>=', q], ['nameLower', '<=', q + '\uf8ff']]), myFollows()]);
+  if (no !== searchNo || !me) return;
+  const rows = found.filter(u => u.id !== me.id).slice(0, 20).map(u => row(u, 'Lihat profil', () => showProfile(u.id),
+    [followButton(u, follows.has(u.id)), button('Chat', 'green', async () => openChat(u))]));
+  $('results').replaceChildren(...(rows.length ? rows : [el('div', 'empty', 'Nama tidak ditemukan')]));
+}
+
+async function renderProfile() {
+  const no = ++drawNo, id = viewing || me.id, own = id === me.id;
+  const [user, posts, followers, following, follows] = await Promise.all([
+    getUser(id), store.list('posts', [['uid', '==', id]]),
+    store.list('follows', [['to', '==', id]]), store.list('follows', [['from', '==', id]]), myFollows()]);
+  const cards = await Promise.all(posts.sort((a, b) => b.at - a.at).map(p => postCard(p, user)));
+  if (no !== drawNo || !me) return;
+  const av = el('div', 'av big'); paintAvatar(av, user);
+  const actions = el('div', 'actions');
+  const box = el('div', 'center');
+  box.append(av, el('h2', '', user.name),
+    el('p', '', `${posts.length} postingan · ${followers.length} pengikut · ${following.length} mengikuti`), actions);
+  if (own) {
+    const caption = el('input'); caption.id = 'caption'; caption.placeholder = 'Keterangan (opsional)'; caption.maxLength = 500;
+    actions.append(button('Ganti PP', 'gray', async () => $('ppFile').click()),
+      button('Upload Foto/Video', '', async () => $('postFile').click()),
+      button('Keluar akun', 'gray', async () => { await hangup(); await store.logout(); }));
+    box.append(caption);
+  } else {
+    actions.append(followButton(user, follows.has(id)), button('Chat', 'green', async () => openChat(user)));
+  }
+  $('profile').replaceChildren(box, ...cards);
+}
+
+function showTab(name) {
+  tab = name;
+  for (const t of ['home', 'chats', 'account']) $('v-' + t).classList.toggle('hide', t !== name);
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  $('app').classList.toggle('open', name === 'chats' && !!peer);
+  document.querySelectorAll('video').forEach(v => v.pause());
+  return refresh();
+}
+function showProfile(id) { viewing = id; $('profile').replaceChildren(); return showTab('account'); }
+
+async function refresh() {
+  if (!me) return;
+  try {
+    if (tab === 'home') await Promise.all([renderHome(), renderSearch()]);
+    if (tab === 'account') await renderProfile();
+    if (tab === 'chats') await renderChats();
+  } catch (x) { toast('Gagal memuat: ' + explain(x)); }
+}
+
+/* ---------- Daftar chat dan isi chat ---------- */
+async function inviteCard(g) {
+  const owner = await getUser(g.owner);
+  const card = el('div', 'invite'), actions = el('div', 'actions');
+  actions.append(
+    button('Terima', 'green', async () => {
+      await store.set('groups', g.id, { members: store.union(me.id), invites: store.drop(me.id) });
+      openChat(asPeer(g));
+    }),
+    button('Tolak', 'gray', () => store.set('groups', g.id, { invites: store.drop(me.id) })));
+  card.append(el('b', '', g.name), el('div', 'muted', `Undangan grup dari ${owner.name}`), actions);
+  return card;
+}
+
+async function renderChats() {
+  const no = ++listNo;
+  const direct = await Promise.all(chats.map(async c => {
+    const u = await getUser(c.members.find(m => m !== me.id) || me.id);
+    return [c.at, row(u, c.last, () => openChat(u))];
+  }));
+  const grouped = groups.map(g => [g.at, row(asPeer(g), '👥 ' + g.last, () => openChat(asPeer(g)))]);
+  const cards = await Promise.all(invites.map(inviteCard));
+  if (no !== listNo || !me) return;
+  const rows = [...direct, ...grouped].sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  $('list').replaceChildren(...cards, ...rows,
+    ...(rows.length || cards.length ? [] : [el('div', 'empty', 'Belum ada riwayat chat.')]));
+}
+const listChanged = () => { if (tab === 'chats') renderChats(); };
+
+function openChat(target) {
+  peer = target;
+  stopMsgs?.();
+  msgNo++;
+  $('welcome').classList.add('hide');
+  $('panel').classList.remove('hide');
+  $('info').classList.toggle('hide', !target.group);
+  $('peerName').textContent = target.name;
+  paintAvatar($('peerAv'), target);
+  $('msgs').replaceChildren();
+  const path = target.group ? `groups/${target.id}/messages` : `chats/${chatId(me.id, target.id)}/messages`;
+  stopMsgs = store.watch(path, [], async list => {
+    const no = ++msgNo;
+    list.sort((a, b) => a.at - b.at);
+    const names = target.group ? await Promise.all(list.map(m => nameOf(m.from))) : [];
+    if (no !== msgNo || peer !== target) return;
+    $('msgs').replaceChildren(...list.map((m, i) => {
+      const b = el('div', 'msg' + (m.from === me.id ? ' mine' : ''));
+      if (target.group && m.from !== me.id) b.append(el('span', 'who', names[i]));
+      b.append(m.text, el('time', '', new Date(m.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })));
+      return b;
+    }));
+    $('msgs').scrollTop = $('msgs').scrollHeight;
+  });
+  showTab('chats');
+}
+
+function closeChat() {
+  stopMsgs?.(); stopMsgs = null; peer = null; msgNo++;
+  $('app').classList.remove('open');
+  $('panel').classList.add('hide');
+  $('welcome').classList.remove('hide');
+}
+
+/* ---------- Grup ---------- */
+async function picker(exclude) {
+  const { following, followers } = await relations();
+  const ids = [...new Set([...following, ...followers])].filter(id => id !== me.id && !exclude.includes(id));
+  const box = el('div');
+  for (const u of await Promise.all(ids.map(getUser))) {
+    const mutual = following.has(u.id) && followers.has(u.id);
+    const line = el('label', 'check'), check = el('input'), av = el('div', 'av'), t = el('div', 'txt');
+    check.type = 'checkbox'; check.value = u.id; check.dataset.mutual = mutual ? '1' : '';
+    paintAvatar(av, u);
+    t.append(el('b', '', u.name), el('small', '', mutual ? 'Saling follow · langsung masuk' : 'Belum saling follow · dikirim undangan'));
+    line.append(check, av, t);
+    box.append(line);
+  }
+  if (!ids.length) box.append(el('div', 'empty', 'Belum ada orang lain untuk ditambahkan. Follow teman di Beranda.'));
+  return { box, picked: () => [...box.querySelectorAll('input:checked')].map(c => ({ id: c.value, mutual: !!c.dataset.mutual })) };
+}
+
+async function addPeople(gid, people) {
+  const invited = people.filter(p => !p.mutual).map(p => p.id);
+  if (invited.length) await store.set('groups', gid, { invites: store.union(...invited) });
+  for (const p of people.filter(p => p.mutual))
+    await store.set('groups', gid, { members: store.union(p.id), invites: store.drop(p.id) });
+  if (people.length) toast(`${people.length - invited.length} langsung masuk, ${invited.length} diundang`);
+}
+
+$('newGroup').onclick = () => newGroupForm().catch(x => toast(explain(x)));
+async function newGroupForm() {
+  const name = el('input', 'field'); name.id = 'groupName'; name.placeholder = 'Nama grup'; name.maxLength = 40;
+  const pick = await picker([]);
+  openModal('Grup baru', [name, pick.box, button('Buat grup', 'green wide', async () => {
+    const title = name.value.trim();
+    if (!title) return toast('Isi nama grup dulu');
+    const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    await store.set('groups', id, { name: title, owner: me.id, members: [me.id], invites: [], last: 'Grup dibuat', at: Date.now() });
+    await addPeople(id, pick.picked());
+    closeModal();
+    openChat({ id, name: title, group: true });
+  })]);
+}
+
+$('info').onclick = () => groupInfo().catch(x => toast(explain(x)));
+async function groupInfo() {
+  const g = groups.find(x => x.id === peer?.id);
+  if (!g) return;
+  const [members, invited, pick] = await Promise.all([
+    Promise.all(g.members.map(getUser)), Promise.all(g.invites.map(getUser)), picker([...g.members, ...g.invites])]);
+  const line = (u, sub) => row(u, sub, () => { closeModal(); showProfile(u.id); });
+  openModal(g.name, [
+    el('b', '', `Anggota (${members.length})`),
+    ...members.map(u => line(u, u.id === g.owner ? 'Pembuat grup' : 'Anggota')),
+    ...invited.map(u => line(u, 'Diundang, belum menerima')),
+    el('b', '', 'Tambah orang'), pick.box,
+    button('Tambahkan', 'green wide', async () => { await addPeople(g.id, pick.picked()); closeModal(); }),
+    button('Keluar dari grup', 'red wide', async () => {
+      if (!confirm('Keluar dari grup ini?')) return;
+      if (call?.room === g.id) await hangup();
+      closeModal(); closeChat();
+      await store.set('groups', g.id, { members: store.drop(me.id) });
+      renderChats();
+    })
+  ]);
+}
+
+/* ---------- Telepon (suara langsung antar HP / WebRTC) ---------- */
+let call = null, incoming = null, ringTimer, ringer, tone;
+const seen = new Set(), ignored = new Set();
+
+// room = id chat berdua (uidA_uidB) atau id grup
+const membersOf = async room => room.includes('_') ? room.split('_') : (await store.get('groups', room))?.members || [];
+const presence = async room => (await store.list('calls', [['members', 'array-contains', me.id]]))
+  .filter(p => p.room === room && Date.now() - p.at < FRESH);
+const sendSignal = (to, data) => store.set('signals', `${me.id}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+  { from: me.id, to, at: Date.now(), ...data });
+const gathered = pc => new Promise(done => {
+  if (pc.iceGatheringState === 'complete') return done();
+  pc.addEventListener('icegatheringstatechange', () => pc.iceGatheringState === 'complete' && done());
+  setTimeout(done, 2500);
+});
+
+async function joinCall(room, title) {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('Telepon hanya bisa lewat link web (https), bukan file yang dibuka langsung');
+  const c = call = { room, title, joined: Date.now(), peers: new Map(), present: new Map(), rang: [] };
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    if (call !== c) { stream.getTracks().forEach(t => t.stop()); return null; }
+    c.stream = stream;
+    renderCall();
+    const announce = async () => {
+      const members = await membersOf(room);
+      if (call === c) await store.set('calls', room + '_' + me.id, { room, uid: me.id, joined: c.joined, at: Date.now(), members });
+    };
+    await announce();
+    if (call !== c) return null;
+    c.stop = store.watch('calls', [['members', 'array-contains', me.id]], list => syncPeers(c, list.filter(p => p.room === room)));
+    c.beat = setInterval(() => announce().catch(() => {}), 20000);
+    c.tick = setInterval(renderCall, 1000);
+    c.noAnswer = setTimeout(() => hangup('Tidak dijawab'), 45000);
+    return c;
+  } catch (e) {
+    if (call === c) await hangup();
+    throw e;
+  }
+}
+
+function dropPeer(c, uid) {
+  const p = c.peers.get(uid);
+  if (!p) return;
+  p.pc.onconnectionstatechange = null;
+  p.pc.close(); p.audio.remove(); c.peers.delete(uid);
+}
+
+function newPeer(c, uid, joined) {
+  dropPeer(c, uid);
+  const pc = new RTCPeerConnection({ iceServers: ICE });
+  const audio = el('audio'); audio.autoplay = true;
+  $('audios').append(audio);
+  const p = { pc, audio, joined };
+  c.peers.set(uid, p);
+  c.stream.getTracks().forEach(t => pc.addTrack(t, c.stream));
+  pc.ontrack = e => { audio.srcObject = e.streams[0]; audio.play().catch(() => toast('Ketuk layar supaya suaranya terdengar')); };
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'connected') c.start ||= Date.now();
+    if (pc.connectionState === 'failed') toast('Suara gagal tersambung. Coba pakai Wi-Fi.');
+    renderCall();
+  };
+  return p;
+}
+
+async function offer(c, uid, joined) {
+  const p = newPeer(c, uid, joined);
+  await p.pc.setLocalDescription(await p.pc.createOffer());
+  await gathered(p.pc);
+  if (c.peers.get(uid) !== p) return;
+  await sendSignal(uid, { type: 'offer', room: c.room, sdp: p.pc.localDescription.sdp, fromJoined: c.joined, toJoined: joined });
+}
+
+function syncPeers(c, list) {
+  if (call !== c) return;
+  // yang masih tersambung tidak dibuang hanya karena kabarnya telat
+  const live = new Map(list.filter(p => p.uid !== me.id &&
+    (Date.now() - p.at < FRESH || c.peers.get(p.uid)?.pc.connectionState === 'connected')).map(p => [p.uid, p]));
+  for (const [uid, p] of c.peers) {
+    const now = live.get(uid);
+    if ((c.present.has(uid) && !now) || (now && now.joined > p.joined)) dropPeer(c, uid);
+  }
+  c.present = live;
+  // yang masuk belakangan menawarkan sambungan ke yang lebih dulu
+  for (const [uid, p] of live)
+    if (!c.peers.has(uid) && (c.joined > p.joined || (c.joined === p.joined && me.id > uid)))
+      offer(c, uid, p.joined).catch(e => toast('Gagal menyambung: ' + explain(e)));
+  if (live.size) { c.others = true; clearTimeout(c.noAnswer); }
+  else if (c.others && c.room.includes('_')) return hangup('Telepon berakhir');
+  renderCall();
+}
+
+async function onSignal(s) {
+  if (seen.has(s.id)) return;
+  seen.add(s.id);
+  store.del('signals', s.id).catch(() => {});
+  const c = call;
+  if (!c || s.room !== c.room) return;
+  if (s.type === 'reject') return c.room.includes('_') && !c.start ? hangup('Panggilan ditolak') : null;
+  if (s.toJoined !== c.joined || !c.stream) return;
+  if (s.type === 'offer') {
+    const members = await membersOf(c.room);
+    if (call !== c || !members.includes(s.from)) return;
+    const p = newPeer(c, s.from, s.fromJoined);
+    await p.pc.setRemoteDescription({ type: 'offer', sdp: s.sdp });
+    await p.pc.setLocalDescription(await p.pc.createAnswer());
+    await gathered(p.pc);
+    if (c.peers.get(s.from) !== p) return;
+    await sendSignal(s.from, { type: 'answer', room: c.room, sdp: p.pc.localDescription.sdp, fromJoined: c.joined, toJoined: s.fromJoined });
+  } else {
+    const p = c.peers.get(s.from);
+    if (p?.joined === s.fromJoined && p.pc.signalingState === 'have-local-offer')
+      await p.pc.setRemoteDescription({ type: 'answer', sdp: s.sdp });
+  }
+}
+
+async function hangup(message) {
+  const c = call;
+  if (!c) return;
+  call = null;
+  clearTimeout(c.noAnswer); clearInterval(c.beat); clearInterval(c.tick); c.stop?.();
+  for (const uid of [...c.peers.keys()]) dropPeer(c, uid);
+  c.stream?.getTracks().forEach(t => t.stop());
+  renderCall();
+  if (message) toast(message);
+  await Promise.all([store.del('calls', c.room + '_' + me.id), ...c.rang.map(u => store.del('rings', u + '_' + me.id))])
+    .catch(() => {});
+}
+
+function renderCall() {
+  const c = call;
+  $('callbar').classList.toggle('hide', !c);
+  if (!c) return;
+  const states = [...c.peers.values()].map(p => p.pc.connectionState);
+  const on = states.filter(s => s === 'connected').length;
+  const sec = Math.floor((Date.now() - (c.start || Date.now())) / 1000);
+  $('callTitle').textContent = '📞 ' + c.title;
+  $('callStatus').textContent = on ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} · ${on + 1} orang`
+    : states.includes('failed') ? 'Gagal tersambung' : states.length ? 'Menyambungkan...' : 'Menunggu dijawab...';
+  $('mute').textContent = c.muted ? '🔇' : '🎤';
+}
+
+$('callBtn').onclick = async () => {
+  const target = peer;
+  if (!target) return;
+  const room = target.group ? target.id : chatId(me.id, target.id);
+  if (call) return toast(call.room === room ? 'Kamu sudah di telepon ini' : 'Keluar dari telepon yang sekarang dulu');
+  try {
+    const c = await joinCall(room, target.name);
+    if (!c) return;
+    // di grup, kalau sudah ada yang di dalam, langsung gabung tanpa memanggil lagi
+    if (target.group && (await presence(room)).some(p => p.uid !== me.id)) return;
+    for (const u of (await membersOf(room)).filter(u => u !== me.id)) {
+      if (call !== c) return;
+      c.rang.push(u);
+      await store.set('rings', u + '_' + me.id,
+        { to: u, from: me.id, room, title: target.group ? target.name : me.name, at: Date.now() });
+    }
+  } catch (x) { alert('Telepon gagal: ' + explain(x)); }
+};
+$('hangup').onclick = () => hangup();
+$('mute').onclick = () => {
+  if (!call?.stream) return;
+  call.muted = !call.muted;
+  call.stream.getAudioTracks().forEach(t => t.enabled = !call.muted);
+  renderCall();
+};
+
+/* Panggilan masuk */
+function beep() {
+  try {
+    navigator.vibrate?.(500);
+    tone ||= new AudioContext();
+    tone.resume();
+    const o = tone.createOscillator(), g = tone.createGain();
+    o.frequency.value = 520; g.gain.value = 0.15;
+    o.connect(g).connect(tone.destination);
+    o.start(); o.stop(tone.currentTime + 0.6);
+  } catch {}
+}
+function hideRing() {
+  incoming = null;
+  clearTimeout(ringTimer); clearInterval(ringer); navigator.vibrate?.(0);
+  $('ring').classList.add('hide');
+}
+async function onRings(list) {
+  const r = list.filter(x => Date.now() - x.at < RING && !ignored.has(x.id + x.at) && x.room !== call?.room)
+    .sort((a, b) => b.at - a.at)[0];
+  if (!r) return hideRing();
+  if (incoming?.id === r.id && incoming.at === r.at) return;
+  hideRing();
+  incoming = r;
+  const [from, members] = await Promise.all([getUser(r.from), membersOf(r.room).catch(() => [])]);
+  if (incoming !== r) return;
+  if (!members.includes(r.from) || !members.includes(me.id)) return hideRing();
+  const direct = r.room.includes('_');
+  const title = direct ? from.name : groups.find(g => g.id === r.room)?.name || r.title;
+  $('ringName').textContent = title;
+  paintAvatar($('ringAv'), direct ? from : { name: title });
+  $('ringText').textContent = direct ? 'Panggilan suara masuk...' : `${from.name} memulai telepon grup...`;
+  $('ring').classList.remove('hide');
+  beep(); ringer = setInterval(beep, 1800);
+  ringTimer = setTimeout(hideRing, RING);
+}
+$('accept').onclick = async () => {
+  const r = incoming;
+  if (!r) return;
+  const title = $('ringName').textContent;
+  ignored.add(r.id + r.at); hideRing(); closeModal();
+  store.del('rings', r.id).catch(() => {});
+  try {
+    await hangup();
+    openChat(r.room.includes('_') ? await getUser(r.from) : { id: r.room, name: title, group: true });
+    await joinCall(r.room, title);
+  } catch (x) { alert('Telepon gagal: ' + explain(x)); }
+};
+$('reject').onclick = () => {
+  const r = incoming;
+  if (!r) return;
+  ignored.add(r.id + r.at); hideRing();
+  store.del('rings', r.id).catch(() => {});
+  if (r.room.includes('_')) sendSignal(r.from, { type: 'reject', room: r.room }).catch(() => {});
+};
+
+// Pindah aplikasi atau layar mati tidak memutus telepon. Menutup halaman memutusnya.
+addEventListener('beforeunload', e => { if (call) { e.preventDefault(); e.returnValue = ''; } });
+addEventListener('pagehide', () => hangup());
+addEventListener('click', () => document.querySelectorAll('#audios audio').forEach(a => a.paused && a.play().catch(() => {})));
+
+/* ---------- Masuk dan keluar akun ---------- */
+function onUser(user) {
+  stops.forEach(stop => stop()); stops = [];
+  if (!user) hangup();
+  hideRing(); closeModal(); closeChat();
+  me = user; chats = []; groups = []; invites = []; viewing = null; drawNo++; searchNo++; listNo++;
+  for (const id of ['feed', 'results', 'profile', 'list', 'badge']) $(id).replaceChildren();
+  $('search').value = '';
+  $('auth').classList.toggle('hide', !!user);
+  $('app').classList.toggle('hide', !user);
+  $('submit').disabled = false;
+  if (!user) return;
+  $('authForm').reset();
+  $('err').textContent = '';
+  stops = [
+    store.watch('chats', [['members', 'array-contains', user.id]], list => { chats = list; listChanged(); }),
+    store.watch('groups', [['members', 'array-contains', user.id]], list => { groups = list; listChanged(); }),
+    store.watch('groups', [['invites', 'array-contains', user.id]], list => {
+      invites = list; $('badge').textContent = list.length || ''; listChanged();
+    }),
+    store.watch('signals', [['to', '==', user.id]], list =>
+      list.sort((a, b) => a.at - b.at).forEach(s => onSignal(s).catch(e => toast('Telepon: ' + explain(e))))),
+    store.watch('rings', [['to', '==', user.id]], onRings)
+  ];
+  showTab('home');
+}
+
+/* ---------- Upload ---------- */
+async function shrink(file, max) {
+  if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(img.width, img.height));
+  const c = el('canvas'); c.width = img.width * scale; c.height = img.height * scale;
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
+}
+
+async function pick(input, job) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  if (file.size > MAX_MB * 1024 * 1024) return alert(`Ukuran maksimal ${MAX_MB} MB`);
+  document.body.style.cursor = 'wait';
+  const note = el('div', 'empty', 'Sedang upload...'); $('profile').prepend(note);
+  try { await job(file); await refresh(); }
+  catch (x) { alert('Upload gagal: ' + explain(x)); }
+  note.remove(); document.body.style.cursor = '';
+}
+
+$('ppFile').onchange = e => pick(e.target, async file => {
+  if (!file.type.startsWith('image/')) throw new Error('PP harus berupa foto');
+  const old = me.pp;
+  const pp = await store.upload(await shrink(file, 320));
+  await store.set('users', me.id, { pp });
+  me.pp = pp;
+  if (old) await store.removeMedia(old);
+});
+
+$('postFile').onchange = e => {
+  const caption = $('caption')?.value.trim() || '';
+  pick(e.target, async file => {
+    const type = file.type.startsWith('video/') ? 'video' : 'image';
+    const url = await store.upload(await shrink(file, 1080));
+    const id = me.id + '-' + Date.now();
+    await store.set('posts', id, { uid: me.id, url, type, caption, at: Date.now() });
+  });
+};
+
+/* ---------- Tombol ---------- */
+$('switch').onclick = () => {
+  registering = !registering;
+  $('subtitle').textContent = registering ? 'Buat akun baru' : 'Selamat datang kembali';
+  $('submit').textContent = registering ? 'Daftar' : 'Masuk';
+  $('switch').textContent = registering ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar';
+  $('err').textContent = '';
+};
+
+$('authForm').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('name').value.trim(), pass = $('pass').value;
+  if (!/^\w{3,20}$/.test(name)) return $('err').textContent = 'Nama 3-20 karakter, tanpa spasi';
+  if (pass.length < 6) return $('err').textContent = 'Password minimal 6 karakter';
+  $('err').textContent = '';
+  $('submit').disabled = true;
+  try {
+    await store[registering ? 'register' : 'login'](name, pass);
+  } catch (x) {
+    $('err').textContent = explain(x);
+    $('submit').disabled = false;
+  }
+};
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('text').value.trim(), target = peer;
+  if (!text || !target) return;
+  $('text').value = '';
+  const at = Date.now(), msg = { from: me.id, text, at };
+  try {
+    if (target.group) {
+      await store.set(`groups/${target.id}/messages`, at + '-' + me.id, msg);
+      await store.set('groups', target.id, { last: `${me.name}: ${text}`, at });
+    } else {
+      const id = chatId(me.id, target.id);
+      await store.set('chats', id, { members: [me.id, target.id].sort(), last: text, at });
+      await store.set(`chats/${id}/messages`, at + '-' + me.id, msg);
+    }
+  } catch (x) { alert('Pesan gagal terkirim: ' + explain(x)); $('text').value = text; }
+};
+
+$('search').oninput = () => renderSearch();
+$('back').onclick = () => { closeChat(); renderChats(); };
+$('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  if (b.dataset.tab === 'account') showProfile(null);
+  else showTab(b.dataset.tab);
+});
+
+try {
+  store = await firebaseStore();
+  store.onAuth(onUser);
+} catch (e) {
+  $('err').textContent = 'Firebase tidak bisa dimuat. Buka di Chrome (bukan preview) dan cek internet. (' + e.message + ')';
+}
+</script>
+</body>
+</html>
